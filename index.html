@@ -138,6 +138,12 @@ body.pl{grid-template-rows:minmax(0,1fr)}
 .mt svg path{fill:none;stroke-width:6;stroke-linecap:round}
 .mt.rev svg path{stroke:#12805c;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw .7s ease-out forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
+.cdo{position:fixed;inset:0;z-index:9000;background:radial-gradient(circle,#1d2a55,#05070f);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;overflow:hidden}
+.cdo h1{font-size:clamp(48px,7vw,140px);background:linear-gradient(90deg,#ffc83d,#fff,#ffc83d);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:qshine 2s linear infinite;margin:0;position:relative}
+.cdo p{font-size:clamp(24px,2.5vw,48px);opacity:.85;margin:.4em 0 0;position:relative}
+.cdo .cdn{font-size:clamp(120px,18vw,320px);font-weight:900;color:#ffc83d;animation:qpop .9s ease-out;position:relative;line-height:1.1}
+.cdo .gl{position:absolute;inset:0;pointer-events:none}.cdo .gl i{position:absolute;width:6px;height:6px;background:#fff;border-radius:50%;box-shadow:0 0 10px 3px #ffc83d;animation:qtw 1.6s ease-in-out infinite;opacity:0}
+@keyframes qshine{to{background-position:-200% 0}}@keyframes qpop{0%{transform:scale(2.2);opacity:0}40%{opacity:1}100%{transform:scale(1)}}@keyframes qtw{50%{opacity:1;transform:scale(1.5)}}
 .mt .it .bd{position:absolute;top:-10px;right:-10px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;color:#fff;background:var(--pc)}
 .pv .mt{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:10px 0}
 .pv .mt .it{font-size:16px;min-height:54px;padding:6px 10px;border-radius:12px;cursor:pointer;background:#fff;color:var(--cink)}
@@ -165,12 +171,6 @@ body.pl{grid-template-rows:minmax(0,1fr)}
 .tc .mem{grid-column:1/-1;font-size:max(13px,.7em);color:var(--ink);opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pv .tb small{display:block;font-size:16px;font-weight:700;opacity:.85}
 @media(max-width:760px){.tms{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.cdo{position:fixed;inset:0;z-index:9000;background:radial-gradient(circle,#1d2a55,#05070f);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;overflow:hidden}
-.cdo h1{font-size:clamp(48px,7vw,140px);background:linear-gradient(90deg,#ffc83d,#fff,#ffc83d);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:qshine 2s linear infinite;margin:0;position:relative}
-.cdo p{font-size:clamp(24px,2.5vw,48px);opacity:.85;margin:.4em 0 0;position:relative}
-.cdo .cdn{font-size:clamp(120px,18vw,320px);font-weight:900;color:#ffc83d;animation:qpop .9s ease-out;position:relative;line-height:1.1}
-.cdo .gl{position:absolute;inset:0;pointer-events:none}.cdo .gl i{position:absolute;width:6px;height:6px;background:#fff;border-radius:50%;box-shadow:0 0 10px 3px #ffc83d;animation:qtw 1.6s ease-in-out infinite;opacity:0}
-@keyframes qshine{to{background-position:-200% 0}}@keyframes qpop{0%{transform:scale(2.2);opacity:0}40%{opacity:1}100%{transform:scale(1)}}@keyframes qtw{50%{opacity:1;transform:scale(1.5)}}
 </style>
 </head>
 <body>
