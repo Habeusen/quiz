@@ -308,9 +308,10 @@ async function drawAnim(){
   try{el.animate([{transform:`translate(${F.left-L.left}px,${F.top-L.top}px) scale(1.25)`},{transform:"none"}],{duration:650,easing:"cubic-bezier(.2,.8,.2,1)"})}catch(e){}
   tone(660,.12,.5);mem[t].push(PL[o[k]]);await wait(720)}
  }finally{drawing=false}
- if(mem.flat().length===PL.length){S.mem=mem;[523,659,784,1047].forEach((f,i)=>tone(f,.25,i*.12))}
+ if(mem.flat().length===PL.length){S.mem=mem;[523,659,784,1047].forEach((f,i)=>tone(f,.25,i*.12));confetti()}
  render()}
 const resetQ=()=>Object.assign(S,{ans:[],aw:[],buzz:null,locked:[],guess:[],bets:[],marks:[],stg:[],sg:1,mk:[]});
+function confetti(n=180){try{const c=document.createElement("canvas"),W=c.width=innerWidth,H=c.height=innerHeight,x=c.getContext("2d");c.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:9999";document.body.append(c);const C=["#f5c542","#e94b4b","#3fb6e8","#5ad17a","#b56cf0","#fff"],P=Array.from({length:n},()=>({x:W*(.2+Math.random()*.6),y:H*.35,vx:(Math.random()-.5)*W*.025,vy:-Math.random()*H*.03-H*.01,s:6+Math.random()*8,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:C[Math.random()*C.length|0]}));let f=0;(function step(){x.clearRect(0,0,W,H);for(const p of P){p.vy+=H*.0006;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}if(++f<260)requestAnimationFrame(step);else c.remove()})()}catch(e){}}
 function tone(f,d=.18,w=0){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+w;o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
 function add(t,d){S.teams[t].score+=d;S.hist.push([t,d]);bump(t)}
 const CR=()=>{const r=R[S.ri],q=r?.questions?.[S.qi];return r&&q?.type&&S.phase!=="intro"&&S.phase!=="setup"?{...r,type:q.type,pts:q.pts??r.pts,time:q.time??r.time}:r};
@@ -461,7 +462,7 @@ function next(){
  }else if(S.phase==="reveal"){
   if(S.qi<r.questions.length-1){S.qi++;resetQ();S.phase=r.type==="bet"?"bet":"q"}
   else if(S.ri<R.length-1){S.ri++;S.phase="intro"}
-  else{S.phase="end";[523,659,784,1047].forEach((f,i)=>tone(f,.3,i*.15))}
+  else{S.phase="end";[523,659,784,1047].forEach((f,i)=>tone(f,.3,i*.15));[784,1047].forEach((f,i)=>tone(f,.6,.75+i*.02));confetti();setTimeout(()=>confetti(),900)}
  }
  render();
 }
