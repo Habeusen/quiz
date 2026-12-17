@@ -165,6 +165,12 @@ body.pl{grid-template-rows:minmax(0,1fr)}
 .tc .mem{grid-column:1/-1;font-size:max(13px,.7em);color:var(--ink);opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pv .tb small{display:block;font-size:16px;font-weight:700;opacity:.85}
 @media(max-width:760px){.tms{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cdo{position:fixed;inset:0;z-index:9000;background:radial-gradient(circle,#1d2a55,#05070f);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;overflow:hidden}
+.cdo h1{font-size:clamp(48px,7vw,140px);background:linear-gradient(90deg,#ffc83d,#fff,#ffc83d);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:qshine 2s linear infinite;margin:0;position:relative}
+.cdo p{font-size:clamp(24px,2.5vw,48px);opacity:.85;margin:.4em 0 0;position:relative}
+.cdo .cdn{font-size:clamp(120px,18vw,320px);font-weight:900;color:#ffc83d;animation:qpop .9s ease-out;position:relative;line-height:1.1}
+.cdo .gl{position:absolute;inset:0;pointer-events:none}.cdo .gl i{position:absolute;width:6px;height:6px;background:#fff;border-radius:50%;box-shadow:0 0 10px 3px #ffc83d;animation:qtw 1.6s ease-in-out infinite;opacity:0}
+@keyframes qshine{to{background-position:-200% 0}}@keyframes qpop{0%{transform:scale(2.2);opacity:0}40%{opacity:1}100%{transform:scale(1)}}@keyframes qtw{50%{opacity:1;transform:scale(1.5)}}
 </style>
 </head>
 <body>
@@ -365,9 +371,15 @@ function jok(t,v){const r=R[S.ri];if(S.phase!=="intro"||!jel(r)||!(t>=0&&t<S.n))
 function jk(t){const r=R[S.ri],on=S.phase!=="setup"&&S.phase!=="end"&&jel(r)&&S.jok[t]===S.ri;return`<span class="jk">${on?"🃏 Joker aktiv: doppelte Punkte":S.jok[t]==null?"🃏 Joker noch übrig":""}</span>`}
 function bump(t){const el=document.querySelector(`.tc[data-t="${t}"]`);if(el){el.classList.remove("bump");void el.offsetWidth;el.classList.add("bump")}}
 
+let sbOrd=null,sbPrev={},cdDone=false;
+function countdown(fn){if(cdDone||drawing||S.phase!=="draw"||!PL.length)return fn();cdDone=true;try{const o=document.createElement("div");o.className="cdo";o.innerHTML=`<div class="gl"></div><h1>Das große Jahresend-Quiz</h1><p>Das Quiz beginnt in</p><div class="cdn">3</div>`;document.body.append(o);const gl=o.querySelector(".gl");for(let i=0;i<70;i++){const e=document.createElement("i");e.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*1.6}s`;gl.append(e)}let n=3;tone(523,.3);const iv=setInterval(()=>{n--;const c=o.querySelector(".cdn");c.style.animation="none";void c.offsetWidth;c.style.animation="";if(n>0){c.textContent=n;tone(523,.3)}else{clearInterval(iv);c.textContent="Los!";tone(784,.2);tone(1047,.5,.15);setTimeout(()=>{o.remove();fn()},800)}},1000)}catch(e){fn()}}
 function scores(){
  const sb=$("#sb");sb.style.setProperty("--n",S.n);
- sb.innerHTML=act().map(t=>`<div class="tc" data-t="${t.i}" style="--c:${COL[t.i]}"><span class="nm">${t.i+1} · ${esc(t.name)}</span>${S.mem?.[t.i]?.length?`<span class="mem">${esc(S.mem[t.i].join(", "))}</span>`:""}<span class="score">${fmt(t.score)}</span>${ph(t.i)}${jk(t.i)}<span class="pm"><button class="b" data-a="sc" data-t="${t.i}" data-d="-1" aria-label="1 Punkt abziehen">−1</button><button class="b" data-a="sc" data-t="${t.i}" data-d="1" aria-label="1 Punkt dazu">+1</button></span></div>`).join("")+`<button class="b" data-a="undo" title="Letzte Punktänderung zurücknehmen (U)">Rückgängig</button>`;
+ const A=act(),mx=Math.max(...A.map(t=>t.score)),old={};sb.querySelectorAll(".tc").forEach(e=>old[e.dataset.t]=e.getBoundingClientRect());
+ if(!sbOrd||sbOrd.length!==A.length||["intro","end","draw","setup"].includes(S.phase))sbOrd=[...A].sort((a,b)=>b.score-a.score||a.i-b.i).map(t=>t.i);
+ sb.innerHTML=A.map(t=>`<div class="tc" data-t="${t.i}" style="--c:${COL[t.i]};order:${sbOrd.indexOf(t.i)}"><span class="nm">${mx>0&&t.score===mx?"👑 ":""}${t.i+1} · ${esc(t.name)}</span>${S.mem?.[t.i]?.length?`<span class="mem">${esc(S.mem[t.i].join(", "))}</span>`:""}<span class="score" data-v="${t.score}">${fmt(sbPrev[t.i]??t.score)}</span>${ph(t.i)}${jk(t.i)}<span class="pm"><button class="b" data-a="sc" data-t="${t.i}" data-d="-1" aria-label="1 Punkt abziehen">−1</button><button class="b" data-a="sc" data-t="${t.i}" data-d="1" aria-label="1 Punkt dazu">+1</button></span></div>`).join("")+`<button class="b" data-a="undo" style="order:99" title="Letzte Punktänderung zurücknehmen (U)">Rückgängig</button>`;
+ try{sb.querySelectorAll(".tc").forEach(e=>{const o=old[e.dataset.t];if(!o)return;const r=e.getBoundingClientRect(),dx=o.left-r.left,dy=o.top-r.top;if(dx||dy)e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:"none"}],{duration:900,easing:"cubic-bezier(.2,.8,.2,1)"})});
+ sb.querySelectorAll(".score").forEach(e=>{const t=e.closest(".tc").dataset.t,to=+e.dataset.v,from=sbPrev[t]??to;sbPrev[t]=to;if(from===to)return;const t0=performance.now(),D=Math.min(1500,400+Math.abs(to-from)*150);(function f(now){const k=Math.min(1,(now-t0)/D);e.textContent=fmt(Math.round(from+(to-from)*(1-Math.pow(1-k,3))));if(k<1&&e.isConnected)requestAnimationFrame(f)})(t0)})}catch(x){}
  bcast();
 }
 function chips(cls,fn){return act().map(t=>{const x=fn(t);return`<button class="chip ${x.c||""}" style="--c:${COL[t.i]}" data-a="${x.a}" data-t="${t.i}" ${x.dis?"disabled":""}>${esc(t.name)}${x.s?" "+x.s:""}</button>`}).join("")}
@@ -500,7 +512,7 @@ document.addEventListener("click",e=>{
  else if(a==="fs"){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(x){}}
  else if(a==="reset"){if(el.dataset.sure){const names=S.teams.map(x=>x.name),n=S.n,mem=S.mem;S=fresh();S.n=n;S.mem=mem;S.teams.forEach((x,i)=>x.name=names[i]);render()}else{el.dataset.sure=1;el.textContent="Wirklich? Punkte weg";setTimeout(()=>{delete el.dataset.sure;el.textContent="Neu starten"},3000)}}
  else if(a==="n"){if(drawing)return;if(S.phase==="draw"&&S.n!==t)S.mem=null;S.n=t;render()}
- else if(a==="draw")drawAnim();
+ else if(a==="draw")countdown(drawAnim);
  else if(a==="sc"){add(t,+el.dataset.d);save();scores();bump(t)}
  else if(a==="undo"){const h=S.hist.pop();if(h){S.teams[h[0]].score-=h[1];save();scores();bump(h[0])}}
  else if(a==="aw"){const p=r.type==="blur"?bp(t):r.pts??10;if(S.aw.includes(t)){S.aw=S.aw.filter(x=>x!==t);add(t,-p*jx(t))}else{S.aw.push(t);gain(t,p);tone(880,.15)}render()}
